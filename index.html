@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Strong password and passphrase generator. Generated passwords are never saved or sent.">
+<link rel="icon" href="icons/icon-192.png">
+<title>パスワード生成</title>
+<style>
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+.sub{color:#6b7280;font-size:14px;margin:4px 0 20px;line-height:1.5}
+.lang{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.lang label{font-size:13px;color:#6b7280}
+select{border:1px solid #d1d5db;border-radius:10px;background:#fff;padding:6px 8px;font-size:14px;max-width:150px}
+.tabs{display:flex;background:#f3f4f6;border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font-size:15px;font-weight:600;color:#6b7280;cursor:pointer;min-height:42px}
+.tabs button[aria-selected="true"]{background:#fff;color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.result{border:1.5px solid #e5e7eb;border-radius:16px;padding:18px 16px 14px;background:#fcfcfd}
+.pw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(18px,5.2vw,24px);line-height:1.45;word-break:break-all;direction:ltr;text-align:start;min-height:34px;user-select:all}
+.meter{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s,background .35s}
+.strength{display:flex;justify-content:space-between;font-size:13px;color:#6b7280}
+.strength b{color:#111827}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border-radius:12px;padding:12px;font-size:16px;font-weight:700;cursor:pointer;min-height:50px;border:1px solid #d1d5db;background:#fff;color:#111827}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn:active{transform:scale(.985)}
+.list{margin-top:12px;display:grid;gap:8px}
+.list:empty{display:none}
+.item{display:flex;align-items:center;gap:8px;border:1px solid #e5e7eb;border-radius:12px;padding:8px 8px 8px 14px;background:#fff}
+[dir="rtl"] .item{padding:8px 14px 8px 8px}
+.item span{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;word-break:break-all;direction:ltr;text-align:left}
+.item button{border:0;background:#eff6ff;color:#2563eb;font-weight:700;border-radius:9px;padding:8px 14px;cursor:pointer;min-height:40px;flex-shrink:0}
+.card{border:1px solid #e5e7eb;border-radius:16px;padding:6px 16px;margin-top:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #f3f4f6}
+.row:last-child{border-bottom:0}
+.row .lab{font-size:15px}
+.sliderRow{flex-direction:column;align-items:stretch;gap:6px}
+.sliderHead{display:flex;justify-content:space-between;align-items:center}
+.sliderHead output{font-weight:800;font-size:17px;background:#eff6ff;color:#2563eb;border-radius:8px;padding:2px 12px;min-width:52px;text-align:center}
+input[type=range]{width:100%;accent-color:#2563eb;height:36px;margin:0}
+.switch{position:relative;display:inline-flex;flex-shrink:0;cursor:pointer;padding:4px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch .track{width:50px;height:30px;border-radius:99px;background:#d1d5db;transition:.2s;pointer-events:none}
+.switch .track::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;margin:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked + .track{background:#2563eb}
+.switch input:checked + .track::after{transform:translateX(20px)}
+[dir="rtl"] .switch input:checked + .track::after{transform:translateX(-20px)}
+.switch input:focus-visible + .track{outline:2px solid #2563eb;outline-offset:2px}
+.seg{display:flex;gap:6px}
+.seg button{border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 14px;font-size:15px;cursor:pointer;min-width:44px;min-height:40px}
+.seg button[aria-pressed="true"]{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}
+.privacy{display:flex;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:13px 15px;margin-top:16px;font-size:13.5px;line-height:1.55;color:#166534}
+.privacy svg{flex-shrink:0;margin-top:1px}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:#111827;color:#fff;padding:11px 22px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:10;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:420px){.top{align-items:flex-start}.lang label{display:none}h1{font-size:23px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(){});});}</script>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <h1 data-i18n="title">パスワード生成</h1>
+    <div class="lang">
+      <label for="langSel" data-i18n="language">言語</label>
+      <select id="langSel" aria-label="Language">
+        <option value="ja">日本語</option><option value="en">English</option>
+        <option value="es">Español</option><option value="fr">Français</option>
+        <option value="de">Deutsch</option><option value="pt">Português</option>
+        <option value="it">Italiano</option><option value="ru">Русский</option>
+        <option value="zh">中文</option><option value="ko">한국어</option>
+        <option value="hi">हिन्दी</option><option value="ar">العربية</option>
+      </select>
+    </div>
+  </div>
+  <p class="sub" data-i18n="subtitle"></p>
+
+  <div class="tabs" role="tablist">
+    <button id="tabPw" role="tab" aria-selected="true" data-i18n="modePassword"></button>
+    <button id="tabPhrase" role="tab" aria-selected="false" data-i18n="modePassphrase"></button>
+  </div>
+
+  <section class="result">
+    <div class="pw" id="mainPw" aria-live="polite"></div>
+    <div class="meter"><i id="meterBar"></i></div>
+    <div class="strength"><span><span data-i18n="strength"></span>: <b id="strengthLabel"></b></span><span id="bits"></span></div>
+    <div class="actions">
+      <button class="btn primary" id="copyBtn" data-i18n="copy"></button>
+      <button class="btn" id="regenBtn" data-i18n="regenerate"></button>
+    </div>
+  </section>
+  <div class="list" id="list"></div>
+
+  <section class="card" id="pwOpts">
+    <div class="row sliderRow">
+      <div class="sliderHead"><span class="lab" data-i18n="length"></span><output id="lenOut">16</output></div>
+      <input type="range" id="len" min="6" max="64" value="16" aria-label="Length">
+    </div>
+    <div class="row"><span class="lab" data-i18n="uppercase"></span><label class="switch"><input type="checkbox" id="upper" checked><span class="track"></span></label></div>
+    <div class="row"><span class="lab" data-i18n="lowercase"></span><label class="switch"><input type="checkbox" id="lower" checked><span class="track"></span></label></div>
+    <div class="row"><span class="lab" data-i18n="numbers"></span><label class="switch"><input type="checkbox" id="digits" checked><span class="track"></span></label></div>
+    <div class="row"><span class="lab" data-i18n="symbols"></span><label class="switch"><input type="checkbox" id="symbols" checked><span class="track"></span></label></div>
+    <div class="row"><span class="lab" data-i18n="excludeSimilar"></span><label class="switch"><input type="checkbox" id="excludeSimilar"><span class="track"></span></label></div>
+  </section>
+
+  <section class="card hidden" id="phraseOpts">
+    <div class="row sliderRow">
+      <div class="sliderHead"><span class="lab" data-i18n="words"></span><output id="wordsOut">5</output></div>
+      <input type="range" id="words" min="3" max="8" value="5" aria-label="Words">
+    </div>
+    <div class="row"><span class="lab" data-i18n="separator"></span>
+      <div class="seg" id="sepSeg">
+        <button data-sep="-" aria-pressed="true">-</button>
+        <button data-sep="_" aria-pressed="false">_</button>
+        <button data-sep="." aria-pressed="false">.</button>
+        <button data-sep=" " aria-pressed="false">␣</button>
+      </div>
+    </div>
+    <div class="row"><span class="lab" data-i18n="capitalize"></span><label class="switch"><input type="checkbox" id="capitalize" checked><span class="track"></span></label></div>
+    <div class="row"><span class="lab" data-i18n="addNumber"></span><label class="switch"><input type="checkbox" id="addNumber" checked><span class="track"></span></label></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><span class="lab" data-i18n="count"></span>
+      <div class="seg" id="countSeg">
+        <button data-count="1" aria-pressed="true">1</button>
+        <button data-count="5" aria-pressed="false">5</button>
+        <button data-count="10" aria-pressed="false">10</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="privacy">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span data-i18n="privacy"></span>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var I18N={
+ja:{title:"パスワード生成",language:"言語",subtitle:"安全な乱数で、強いパスワードをすぐ作れます。",modePassword:"パスワード",modePassphrase:"パスフレーズ",length:"長さ",words:"単語の数",uppercase:"大文字 (A-Z)",lowercase:"小文字 (a-z)",numbers:"数字 (0-9)",symbols:"記号 (!@#$…)",excludeSimilar:"似た文字を除く (I, l, 1, O, 0)",separator:"区切り文字",capitalize:"先頭を大文字にする",addNumber:"数字を付ける",count:"一度に作る数",copy:"コピー",regenerate:"↻ 作り直す",copied:"コピーしました",strength:"強さ",weak:"弱い",fair:"普通",strong:"強い",veryStrong:"とても強い",bits:"ビット",privacy:"生成したパスワードはこの端末の中だけで作られます。保存も送信もされません。ページを閉じると消えます。"},
+en:{title:"Password Generator",language:"Language",subtitle:"Create a strong password instantly with secure randomness.",modePassword:"Password",modePassphrase:"Passphrase",length:"Length",words:"Number of words",uppercase:"Uppercase (A-Z)",lowercase:"Lowercase (a-z)",numbers:"Numbers (0-9)",symbols:"Symbols (!@#$…)",excludeSimilar:"Exclude similar (I, l, 1, O, 0)",separator:"Separator",capitalize:"Capitalize words",addNumber:"Add a number",count:"Generate at once",copy:"Copy",regenerate:"↻ Regenerate",copied:"Copied",strength:"Strength",weak:"Weak",fair:"Fair",strong:"Strong",veryStrong:"Very strong",bits:"bits",privacy:"Passwords are created only on this device. They are never saved or sent, and disappear when you close this page."},
+es:{title:"Generador de contraseñas",language:"Idioma",subtitle:"Crea una contraseña segura al instante con aleatoriedad segura.",modePassword:"Contraseña",modePassphrase:"Frase de paso",length:"Longitud",words:"Número de palabras",uppercase:"Mayúsculas (A-Z)",lowercase:"Minúsculas (a-z)",numbers:"Números (0-9)",symbols:"Símbolos (!@#$…)",excludeSimilar:"Excluir similares (I, l, 1, O, 0)",separator:"Separador",capitalize:"Capitalizar palabras",addNumber:"Añadir un número",count:"Generar a la vez",copy:"Copiar",regenerate:"↻ Regenerar",copied:"Copiado",strength:"Seguridad",weak:"Débil",fair:"Regular",strong:"Fuerte",veryStrong:"Muy fuerte",bits:"bits",privacy:"Las contraseñas se crean solo en este dispositivo. Nunca se guardan ni se envían, y desaparecen al cerrar esta página."},
+fr:{title:"Générateur de mots de passe",language:"Langue",subtitle:"Créez instantanément un mot de passe fort grâce à un hasard sécurisé.",modePassword:"Mot de passe",modePassphrase:"Phrase secrète",length:"Longueur",words:"Nombre de mots",uppercase:"Majuscules (A-Z)",lowercase:"Minuscules (a-z)",numbers:"Chiffres (0-9)",symbols:"Symboles (!@#$…)",excludeSimilar:"Exclure les semblables (I, l, 1, O, 0)",separator:"Séparateur",capitalize:"Majuscule initiale",addNumber:"Ajouter un chiffre",count:"Générer à la fois",copy:"Copier",regenerate:"↻ Régénérer",copied:"Copié",strength:"Force",weak:"Faible",fair:"Moyen",strong:"Fort",veryStrong:"Très fort",bits:"bits",privacy:"Les mots de passe sont créés uniquement sur cet appareil. Ils ne sont jamais enregistrés ni envoyés, et disparaissent à la fermeture de cette page."},
+de:{title:"Passwort-Generator",language:"Sprache",subtitle:"Erstelle sofort ein starkes Passwort mit sicherem Zufall.",modePassword:"Passwort",modePassphrase:"Passphrase",length:"Länge",words:"Anzahl der Wörter",uppercase:"Großbuchstaben (A-Z)",lowercase:"Kleinbuchstaben (a-z)",numbers:"Ziffern (0-9)",symbols:"Symbole (!@#$…)",excludeSimilar:"Ähnliche ausschließen (I, l, 1, O, 0)",separator:"Trennzeichen",capitalize:"Wörter großschreiben",addNumber:"Zahl hinzufügen",count:"Auf einmal erstellen",copy:"Kopieren",regenerate:"↻ Neu erstellen",copied:"Kopiert",strength:"Stärke",weak:"Schwach",fair:"Mittel",strong:"Stark",veryStrong:"Sehr stark",bits:"Bit",privacy:"Passwörter werden nur auf diesem Gerät erstellt. Sie werden niemals gespeichert oder gesendet und verschwinden beim Schließen dieser Seite."},
+pt:{title:"Gerador de senhas",language:"Idioma",subtitle:"Crie uma senha forte instantaneamente com aleatoriedade segura.",modePassword:"Senha",modePassphrase:"Frase-senha",length:"Comprimento",words:"Número de palavras",uppercase:"Maiúsculas (A-Z)",lowercase:"Minúsculas (a-z)",numbers:"Números (0-9)",symbols:"Símbolos (!@#$…)",excludeSimilar:"Excluir semelhantes (I, l, 1, O, 0)",separator:"Separador",capitalize:"Capitalizar palavras",addNumber:"Adicionar um número",count:"Gerar de uma vez",copy:"Copiar",regenerate:"↻ Gerar de novo",copied:"Copiado",strength:"Força",weak:"Fraca",fair:"Razoável",strong:"Forte",veryStrong:"Muito forte",bits:"bits",privacy:"As senhas são criadas apenas neste dispositivo. Nunca são salvas nem enviadas e desaparecem ao fechar esta página."},
+it:{title:"Generatore di password",language:"Lingua",subtitle:"Crea subito una password forte con casualità sicura.",modePassword:"Password",modePassphrase:"Frase segreta",length:"Lunghezza",words:"Numero di parole",uppercase:"Maiuscole (A-Z)",lowercase:"Minuscole (a-z)",numbers:"Numeri (0-9)",symbols:"Simboli (!@#$…)",excludeSimilar:"Escludi simili (I, l, 1, O, 0)",separator:"Separatore",capitalize:"Iniziale maiuscola",addNumber:"Aggiungi un numero",count:"Genera insieme",copy:"Copia",regenerate:"↻ Rigenera",copied:"Copiato",strength:"Robustezza",weak:"Debole",fair:"Discreta",strong:"Forte",veryStrong:"Molto forte",bits:"bit",privacy:"Le password vengono create solo su questo dispositivo. Non vengono mai salvate né inviate e scompaiono chiudendo questa pagina."},
+ru:{title:"Генератор паролей",language:"Язык",subtitle:"Мгновенно создайте надёжный пароль с помощью безопасной случайности.",modePassword:"Пароль",modePassphrase:"Парольная фраза",length:"Длина",words:"Количество слов",uppercase:"Заглавные (A-Z)",lowercase:"Строчные (a-z)",numbers:"Цифры (0-9)",symbols:"Символы (!@#$…)",excludeSimilar:"Исключить похожие (I, l, 1, O, 0)",separator:"Разделитель",capitalize:"С заглавной буквы",addNumber:"Добавить цифру",count:"Создать сразу",copy:"Копировать",regenerate:"↻ Создать заново",copied:"Скопировано",strength:"Надёжность",weak:"Слабый",fair:"Средний",strong:"Надёжный",veryStrong:"Очень надёжный",bits:"бит",privacy:"Пароли создаются только на этом устройстве. Они никогда не сохраняются и не отправляются и исчезают при закрытии страницы."},
+zh:{title:"密码生成器",language:"语言",subtitle:"使用安全随机数，立即生成强密码。",modePassword:"密码",modePassphrase:"密码短语",length:"长度",words:"单词数量",uppercase:"大写字母 (A-Z)",lowercase:"小写字母 (a-z)",numbers:"数字 (0-9)",symbols:"符号 (!@#$…)",excludeSimilar:"排除相似字符 (I, l, 1, O, 0)",separator:"分隔符",capitalize:"单词首字母大写",addNumber:"添加数字",count:"一次生成数量",copy:"复制",regenerate:"↻ 重新生成",copied:"已复制",strength:"强度",weak:"弱",fair:"一般",strong:"强",veryStrong:"非常强",bits:"位",privacy:"密码仅在本设备上生成，绝不会被保存或发送，关闭页面后即消失。"},
+ko:{title:"비밀번호 생성기",language:"언어",subtitle:"안전한 난수로 강력한 비밀번호를 즉시 만드세요.",modePassword:"비밀번호",modePassphrase:"패스프레이즈",length:"길이",words:"단어 수",uppercase:"대문자 (A-Z)",lowercase:"소문자 (a-z)",numbers:"숫자 (0-9)",symbols:"기호 (!@#$…)",excludeSimilar:"비슷한 문자 제외 (I, l, 1, O, 0)",separator:"구분자",capitalize:"첫 글자 대문자",addNumber:"숫자 추가",count:"한 번에 생성",copy:"복사",regenerate:"↻ 다시 생성",copied:"복사됨",strength:"강도",weak:"약함",fair:"보통",strong:"강함",veryStrong:"매우 강함",bits:"비트",privacy:"비밀번호는 이 기기에서만 생성됩니다. 저장되거나 전송되지 않으며, 페이지를 닫으면 사라집니다."},
+hi:{title:"पासवर्ड जनरेटर",language:"भाषा",subtitle:"सुरक्षित यादृच्छिकता से तुरंत मजबूत पासवर्ड बनाएं।",modePassword:"पासवर्ड",modePassphrase:"पासफ़्रेज़",length:"लंबाई",words:"शब्दों की संख्या",uppercase:"बड़े अक्षर (A-Z)",lowercase:"छोटे अक्षर (a-z)",numbers:"अंक (0-9)",symbols:"प्रतीक (!@#$…)",excludeSimilar:"मिलते-जुलते हटाएं (I, l, 1, O, 0)",separator:"विभाजक",capitalize:"शब्द बड़े अक्षर से शुरू करें",addNumber:"अंक जोड़ें",count:"एक बार में बनाएं",copy:"कॉपी करें",regenerate:"↻ फिर से बनाएं",copied:"कॉपी हो गया",strength:"मज़बूती",weak:"कमज़ोर",fair:"ठीक-ठाक",strong:"मज़बूत",veryStrong:"बहुत मज़बूत",bits:"बिट",privacy:"पासवर्ड केवल इस डिवाइस पर बनाए जाते हैं। वे कभी सहेजे या भेजे नहीं जाते और पेज बंद करने पर गायब हो जाते हैं।"},
+ar:{title:"مولّد كلمات المرور",language:"اللغة",subtitle:"أنشئ كلمة مرور قوية فورًا باستخدام عشوائية آمنة.",modePassword:"كلمة المرور",modePassphrase:"عبارة المرور",length:"الطول",words:"عدد الكلمات",uppercase:"أحرف كبيرة (A-Z)",lowercase:"أحرف صغيرة (a-z)",numbers:"أرقام (0-9)",symbols:"رموز (!@#$…)",excludeSimilar:"استبعاد المتشابهة (I, l, 1, O, 0)",separator:"الفاصل",capitalize:"بدء الكلمات بحرف كبير",addNumber:"إضافة رقم",count:"إنشاء دفعة واحدة",copy:"نسخ",regenerate:"↻ إعادة الإنشاء",copied:"تم النسخ",strength:"القوة",weak:"ضعيفة",fair:"متوسطة",strong:"قوية",veryStrong:"قوية جدًا",bits:"بت",privacy:"تُنشأ كلمات المرور على هذا الجهاز فقط. لا تُحفظ ولا تُرسل أبدًا، وتختفي عند إغلاق هذه الصفحة."}
+};
+var WORDS="apple river mountain ocean forest silver golden happy brave gentle rapid quiet bright solar lunar comet harbor meadow valley desert island bridge castle garden rocket planet velvet copper marble crystal thunder breeze willow maple cedar falcon eagle tiger panda koala dolphin whale turtle rabbit fox wolf bear lion zebra giraffe monkey penguin owl sparrow robin sunset sunrise rainbow cloud storm snowflake ember flame glacier canyon cliff dune oasis lagoon coral pearl ruby topaz amber jade ivory onyx quartz basil mint lavender rosemary cinnamon vanilla honey lemon peach mango berry cherry plum melon kiwi banana orange grape fig olive almond walnut hazel chestnut birch oak pine spruce aspen juniper clover fern moss ivy lotus tulip daisy violet orchid jasmine sunflower marigold poppy lilac iris cosmos zinnia aster dahlia".split(" ");
+var state={mode:"pw",lang:"ja",count:1,sep:"-",results:[],entropy:0};
+var $=function(id){return document.getElementById(id)};
+
+function randInt(max){ // unbiased, crypto-secure
+  var limit=Math.floor(4294967296/max)*max, buf=new Uint32Array(1), x;
+  do{crypto.getRandomValues(buf);x=buf[0]}while(x>=limit);
+  return x%max;
+}
+function pick(s){return s[randInt(s.length)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=randInt(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function genPassword(){
+  var sets=[];
+  if($("upper").checked)sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  if($("lower").checked)sets.push("abcdefghijklmnopqrstuvwxyz");
+  if($("digits").checked)sets.push("0123456789");
+  if($("symbols").checked)sets.push("!@#$%^&*()-_=+[]{};:,.<>?");
+  if($("excludeSimilar").checked){
+    sets=sets.map(function(s){return s.replace(/[Il1O0o]/g,"")}).filter(function(s){return s.length});
+  }
+  var len=+$("len").value, pool=sets.join(""), chars=[];
+  sets.forEach(function(s){if(chars.length<len)chars.push(pick(s))});
+  while(chars.length<len)chars.push(pick(pool));
+  state.entropy=Math.round(len*Math.log2(pool.length));
+  return shuffle(chars).join("");
+}
+function genPhrase(){
+  var n=+$("words").value, parts=[];
+  for(var i=0;i<n;i++){
+    var w=WORDS[randInt(WORDS.length)];
+    if($("capitalize").checked)w=w[0].toUpperCase()+w.slice(1);
+    parts.push(w);
+  }
+  var e=n*Math.log2(WORDS.length);
+  if($("addNumber").checked){parts.push(String(randInt(90)+10));e+=Math.log2(90)}
+  state.entropy=Math.round(e);
+  return parts.join(state.sep);
+}
+function generate(){
+  state.results=[];
+  for(var i=0;i<state.count;i++)state.results.push(state.mode==="pw"?genPassword():genPhrase());
+  render();
+}
+function render(){
+  var t=I18N[state.lang];
+  $("mainPw").textContent=state.results[0]||"";
+  var e=state.entropy, label,color,pct;
+  if(e<40){label=t.weak;color="#ef4444";pct=25}
+  else if(e<60){label=t.fair;color="#f59e0b";pct=50}
+  else if(e<85){label=t.strong;color="#22c55e";pct=75}
+  else{label=t.veryStrong;color="#16a34a";pct=100}
+  var bar=$("meterBar");bar.style.width=pct+"%";bar.style.background=color;
+  $("strengthLabel").textContent=label;
+  $("bits").textContent="≈ "+e+" "+t.bits;
+  var list=$("list");list.innerHTML="";
+  state.results.slice(1).forEach(function(p){
+    var d=document.createElement("div");d.className="item";
+    var s=document.createElement("span");s.textContent=p;
+    var b=document.createElement("button");b.textContent=t.copy;
+    b.onclick=function(){copyText(p)};
+    d.appendChild(s);d.appendChild(b);list.appendChild(d);
+  });
+}
+var toastTimer;
+function toast(msg){
+  var el=$("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},1600);
+}
+function copyText(text){
+  function done(){toast(I18N[state.lang].copied)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+function applyLang(lang){
+  if(!I18N[lang])lang="en";
+  state.lang=lang;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar")?"rtl":"ltr";
+  document.title=I18N[lang].title;
+  $("langSel").value=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n");
+    if(I18N[lang][k])el.textContent=I18N[lang][k];
+  });
+  render();
+}
+function setMode(mode){
+  state.mode=mode;
+  $("tabPw").setAttribute("aria-selected",mode==="pw");
+  $("tabPhrase").setAttribute("aria-selected",mode==="phrase");
+  $("pwOpts").classList.toggle("hidden",mode!=="pw");
+  $("phraseOpts").classList.toggle("hidden",mode!=="phrase");
+  generate();
+}
+$("tabPw").onclick=function(){setMode("pw")};
+$("tabPhrase").onclick=function(){setMode("phrase")};
+$("regenBtn").onclick=generate;
+$("copyBtn").onclick=function(){if(state.results[0])copyText(state.results[0])};
+$("langSel").onchange=function(){applyLang(this.value)};
+$("len").oninput=function(){$("lenOut").textContent=this.value;generate()};
+$("words").oninput=function(){$("wordsOut").textContent=this.value;generate()};
+["upper","lower","digits","symbols"].forEach(function(id){
+  $(id).onchange=function(){
+    var any=["upper","lower","digits","symbols"].some(function(x){return $(x).checked});
+    if(!any){this.checked=true;return}
+    generate();
+  };
+});
+["excludeSimilar","capitalize","addNumber"].forEach(function(id){$(id).onchange=generate});
+$("sepSeg").querySelectorAll("button").forEach(function(b){
+  b.onclick=function(){
+    state.sep=b.getAttribute("data-sep");
+    $("sepSeg").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+    generate();
+  };
+});
+$("countSeg").querySelectorAll("button").forEach(function(b){
+  b.onclick=function(){
+    state.count=+b.getAttribute("data-count");
+    $("countSeg").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+    generate();
+  };
+});
+// auto-detect device language
+var detected=(navigator.language||"en").slice(0,2).toLowerCase();
+generate();
+applyLang(I18N[detected]?detected:"en");
+</script>
+</body>
+</html>
