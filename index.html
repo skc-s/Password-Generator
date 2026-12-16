@@ -67,6 +67,11 @@ input[type=range]{width:100%;accent-color:#2563eb;height:36px;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:#111827;color:#fff;padding:11px 22px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:10;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:420px){.top{align-items:flex-start}.lang label{display:none}h1{font-size:23px}}
+/* Duo (2026-12-16): system pill covers top-right language select
+   in closed (no safe-area-right in this app). Shift top row left 84px. */
+@media(min-width:440px) and (max-width:520px){
+  .top{padding-right:84px}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
