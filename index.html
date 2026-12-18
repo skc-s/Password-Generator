@@ -8,9 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Strong password and passphrase generator. Generated passwords are never saved or sent.">
+<meta name="description" content="安全で強いパスワードを自動生成できる無料ツール。生成したパスワードは保存も送信もされません。Strong password and passphrase generator — never saved or sent.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="パスワード生成 無料｜安全なパスワードを自動作成">
+<meta property="og:description" content="安全で強いパスワードを自動生成できる無料ツール。生成したパスワードは保存も送信もされません。">
+<meta property="og:url" content="https://skc-s.github.io/Password-Generator/">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="icons/icon-192.png">
-<title>パスワード生成</title>
+<title>パスワード生成 無料｜安全なパスワードを自動作成</title>
 <style>
 *{box-sizing:border-box}
 html{background:#fff}
@@ -79,6 +84,7 @@ input[type=range]{width:100%;accent-color:#2563eb;height:36px;margin:0}
 </head>
 <body>
 <main class="wrap">
+  <div style="margin-bottom:8px"><a href="https://skc-s.github.io/Free-App-Store/" style="font-size:13px;font-weight:bold;color:#2563eb;text-decoration:none">🏠 Free App Store</a></div>
   <div class="top">
     <h1 data-i18n="title">パスワード生成</h1>
     <div class="lang">
@@ -308,5 +314,6 @@ var detected=(navigator.language||"en").slice(0,2).toLowerCase();
 generate();
 applyLang(I18N[detected]?detected:"en");
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6c8162f326f24eda98be4ffb43134be2"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
